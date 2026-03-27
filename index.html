@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaRead — Digital Reading Platform</title>
+  <meta name="description" content="A modern eBook reading platform with a rich library, trending charts, and immersive reading experiences." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root{
+      --bg:#0c1020;
+      --bg-soft:#121933;
+      --card:#171f3d;
+      --card-2:#1d2750;
+      --text:#eef2ff;
+      --muted:#a8b1d1;
+      --primary:#7c5cff;
+      --secondary:#ff5ea8;
+      --accent:#37d5ff;
+      --gold:#ffbf69;
+      --border:rgba(255,255,255,.10);
+      --shadow:0 20px 60px rgba(0,0,0,.35);
+      --radius:22px;
+      --radius-sm:14px;
+      --max:1200px;
+      --nav-h:76px;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 10% 20%, rgba(124,92,255,.25), transparent 26%),
+        radial-gradient(circle at 90% 10%, rgba(255,94,168,.18), transparent 24%),
+        radial-gradient(circle at 50% 80%, rgba(55,213,255,.12), transparent 25%),
+        linear-gradient(180deg, #0b1022 0%, #0d1330 45%, #0a0f1f 100%);
+      line-height:1.6;
+      overflow-x:hidden;
+    }
+
+    a{text-decoration:none;color:inherit}
+    img{display:block;max-width:100%}
+    ul{list-style:none}
+
+    .container{
+      width:min(calc(100% - 2rem), var(--max));
+      margin-inline:auto;
+    }
+
+    .section{
+      padding:92px 0;
+      position:relative;
+    }
+
+    .section-title{
+      display:flex;
+      align-items:end;
+      justify-content:space-between;
+      gap:1rem;
+      margin-bottom:32px;
+    }
+
+    .section-title h2{
+      font-size:clamp(1.8rem, 3vw, 3rem);
+      line-height:1.1;
+      letter-spacing:-0.03em;
+    }
+
+    .section-title p{
+      color:var(--muted);
+      max-width:620px;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:.55rem;
+      padding:.55rem .95rem;
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:999px;
+      color:#dfe5ff;
+      background:rgba(255,255,255,.04);
+      backdrop-filter: blur(10px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+      font-size:.92rem;
+    }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:.7rem;
+      border:none;
+      cursor:pointer;
+      padding:14px 22px;
+      border-radius:999px;
+      font-weight:700;
+      transition:.3s ease;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .btn-primary{
+      color:white;
+      background:linear-gradient(135deg, var(--primary), var(--secondary));
+      box-shadow:0 10px 30px rgba(124,92,255,.32);
+    }
+
+    .btn-primary:hover{
+      transform:translateY(-2px);
+      box-shadow:0 16px 34px rgba(124,92,255,.38);
+    }
+
+    .btn-secondary{
+      color:var(--text);
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.04);
+      backdrop-filter:blur(8px);
+    }
+
+    .btn-secondary:hover{
+      background:rgba(255,255,255,.08);
+      transform:translateY(-2px);
+    }
+
+    header{
+      position:sticky;
+      top:0;
+      z-index:1000;
+      backdrop-filter: blur(14px);
+      background:rgba(8, 12, 26, .62);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+
+    .navbar{
+      min-height:var(--nav-h);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:1rem;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:.85rem;
+      font-size:1.15rem;
+      font-weight:800;
+      letter-spacing:.02em;
+    }
+
+    .brand-mark{
+      width:42px;
+      height:42px;
+      border-radius:14px;
+      display:grid;
+      place-items:center;
+      background:linear-gradient(135deg, var(--secondary), var(--primary));
+      box-shadow:0 8px 24px rgba(255,94,168,.25);
+      color:white;
+    }
+
+    .nav-links{
+      display:flex;
+      align-items:center;
+      gap:.4rem;
+    }
+
+    .nav-link{
+      color:#dbe1ff;
+      padding:.8rem 1rem;
+      border-radius:12px;
+      transition:.25s ease;
+      font-weight:600;
+      font-size:.96rem;
+    }
+
+    .nav-link:hover,
+    .nav-link.active{
+      background:rgba(255,255,255,.06);
+      color:#fff;
+    }
+
+    .nav-actions{
+      display:flex;
+      align-items:center;
+      gap:.75rem;
+    }
+
+    .menu-toggle{
+      display:none;
+      width:46px;
+      height:46px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.04);
+      color:white;
+      font-size:1.05rem;
+      cursor:pointer;
+    }
+
+    .hero{
+      padding:72px 0 56px;
+      min-height:calc(100vh - var(--nav-h));
+      display:flex;
+      align-items:center;
+    }
+
+    .hero-grid{
+      display:grid;
+      grid-template-columns:1.1fr .9fr;
+      gap:34px;
+      align-items:center;
+    }
+
+    .hero-copy h1{
+      font-size:clamp(2.4rem, 6vw, 5rem);
+      line-height:.98;
+      letter-spacing:-.05em;
+      margin:18px 0 18px;
+      max-width:11ch;
+    }
+
+    .gradient-text{
+      background:linear-gradient(135deg, #ffffff 15%, #d4c8ff 42%, #ff9dd1 70%, #72e3ff 100%);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+
+    .hero-copy p{
+      color:var(--muted);
+      font-size:1.05rem;
+      max-width:620px;
+      margin-bottom:30px;
+    }
+
+    .hero-actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:14px;
+      margin-bottom:30px;
+    }
+
+    .hero-stats{
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0,1fr));
+      gap:14px;
+      max-width:700px;
+    }
+
+    .stat{
+      background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+      border:1px solid var(--border);
+      border-radius:20px;
+      padding:18px;
+      box-shadow:var(--shadow);
+    }
+
+    .stat h3{
+      font-size:1.5rem;
+      line-height:1;
+      margin-bottom:6px;
+    }
+
+    .stat p{
+      margin:0;
+      font-size:.95rem;
+      color:var(--muted);
+    }
+
+    .hero-visual{
+      position:relative;
+    }
+
+    .visual-card{
+      position:relative;
+      background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:30px;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+    }
+
+    .visual-card img{
+      width:100%;
+      height:640px;
+      object-fit:cover;
+      opacity:.88;
+    }
+
+    .floating-panel{
+      position:absolute;
+      backdrop-filter:blur(14px);
+      background:rgba(11,16,32,.76);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:22px;
+      box-shadow:var(--shadow);
+    }
+
+    .panel-a{
+      top:24px;
+      left:-28px;
+      padding:16px 18px;
+      width:220px;
+      animation:floatY 4.8s ease-in-out infinite;
+    }
+
+    .panel-b{
+      right:-18px;
+      bottom:34px;
+      width:250px;
+      padding:18px;
+      animation:floatY 5.4s ease-in-out infinite reverse;
+    }
+
+    .mini-row{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+
+    .mini-icon{
+      width:44px;
+      height:44px;
+      border-radius:14px;
+      display:grid;
+      place-items:center;
+      background:linear-gradient(135deg, rgba(124,92,255,.22), rgba(255,94,168,.22));
+      color:#fff;
+    }
+
+    .floating-panel h4{
+      font-size:1rem;
+      margin-bottom:2px;
+    }
+
+    .floating-panel p{
+      color:var(--muted);
+      font-size:.9rem;
+    }
+
+    .progress{
+      margin-top:14px;
+      height:9px;
+      border-radius:999px;
+      background:rgba(255,255,255,.08);
+      overflow:hidden;
+    }
+
+    .progress > span{
+      display:block;
+      height:100%;
+      width:72%;
+      background:linear-gradient(90deg, var(--accent), var(--primary), var(--secondary));
+      border-radius:inherit;
+    }
+
+    .library-grid{
+      display:grid;
+      grid-template-columns:repeat(4, minmax(0,1fr));
+      gap:20px;
+    }
+
+    .book-card{
+      background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+      border:1px solid var(--border);
+      border-radius:24px;
+      overflow:hidden;
+      transition:.35s ease;
+      box-shadow:var(--shadow);
+    }
+
+    .book-card:hover{
+      transform:translateY(-8px);
+      border-color:rgba(255,255,255,.18);
+    }
+
+    .book-cover{
+      position:relative;
+      overflow:hidden;
+    }
+
+    .book-cover img{
+      width:100%;
+      height:300px;
+      object-fit:cover;
+      transition:transform .6s ease;
+    }
+
+    .book-card:hover .book-cover img{
+      transform:scale(1.06);
+    }
+
+    .book-tag{
+      position:absolute;
+      top:14px;
+      left:14px;
+      padding:.45rem .75rem;
+      border-radius:999px;
+      background:rgba(12,16,32,.72);
+      color:#fff;
+      border:1px solid rgba(255,255,255,.12);
+      font-size:.8rem;
+      font-weight:700;
+    }
+
+    .book-body{
+      padding:18px;
+    }
+
+    .book-meta{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:1rem;
+      margin-bottom:8px;
+      color:var(--muted);
+      font-size:.88rem;
+    }
+
+    .book-body h3{
+      font-size:1.16rem;
+      margin-bottom:8px;
+      line-height:1.25;
+    }
+
+    .book-body p{
+      color:var(--muted);
+      font-size:.95rem;
+      margin-bottom:14px;
+    }
+
+    .book-footer{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:1rem;
+      font-size:.93rem;
+    }
+
+    .stars{
+      color:var(--gold);
+      letter-spacing:1px;
+    }
+
+    .chart-wrap{
+      display:grid;
+      grid-template-columns:1.08fr .92fr;
+      gap:24px;
+    }
+
+    .ranking-list,
+    .feature-panel,
+    .genres-panel,
+    .cta-panel{
+      background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+      border:1px solid var(--border);
+      border-radius:28px;
+      box-shadow:var(--shadow);
+    }
+
+    .ranking-list{
+      padding:12px;
+    }
+
+    .rank-item{
+      display:grid;
+      grid-template-columns:auto 72px 1fr auto;
+      align-items:center;
+      gap:16px;
+      padding:14px;
+      border-radius:20px;
+      transition:.25s ease;
+    }
+
+    .rank-item:hover{
+      background:rgba(255,255,255,.05);
+    }
+
+    .rank-num{
+      width:40px;
+      height:40px;
+      border-radius:14px;
+      display:grid;
+      place-items:center;
+      background:linear-gradient(135deg, rgba(124,92,255,.28), rgba(255,94,168,.28));
+      font-weight:800;
+    }
+
+    .rank-item img{
+      width:72px;
+      height:88px;
+      object-fit:cover;
+      border-radius:16px;
+    }
+
+    .rank-info h4{
+      font-size:1.06rem;
+      margin-bottom:3px;
+    }
+
+    .rank-info p{
+      color:var(--muted);
+      font-size:.92rem;
+    }
+
+    .rank-score{
+      text-align:right;
+    }
+
+    .rank-score strong{
+      display:block;
+      font-size:1.2rem;
+    }
+
+    .feature-panel{
+      overflow:hidden;
+    }
+
+    .feature-top img{
+      width:100%;
+      height:280px;
+      object-fit:cover;
+    }
+
+    .feature-body{
+      padding:24px;
+    }
+
+    .feature-body h3{
+      font-size:1.6rem;
+      margin-bottom:12px;
+    }
+
+    .feature-body p{
+      color:var(--muted);
+      margin-bottom:20px;
+    }
+
+    .feature-list{
+      display:grid;
+      gap:14px;
+    }
+
+    .feature-item{
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+    }
+
+    .feature-icon{
+      min-width:46px;
+      width:46px;
+      height:46px;
+      display:grid;
+      place-items:center;
+      border-radius:14px;
+      background:linear-gradient(135deg, rgba(55,213,255,.22), rgba(124,92,255,.22));
+      color:#fff;
+    }
+
+    .genres-panel{
+      padding:26px;
+    }
+
+    .genre-grid{
+      display:grid;
+      grid-template-columns:repeat(4, minmax(0,1fr));
+      gap:16px;
+      margin-top:22px;
+    }
+
+    .genre{
+      border-radius:20px;
+      padding:20px 18px;
+      border:1px solid var(--border);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.025));
+      transition:.3s ease;
+      min-height:130px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+
+    .genre:hover{
+      transform:translateY(-6px);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+    }
+
+    .genre i{
+      font-size:1.25rem;
+      width:46px;
+      height:46px;
+      border-radius:14px;
+      display:grid;
+      place-items:center;
+      margin-bottom:14px;
+      background:linear-gradient(135deg, rgba(255,94,168,.22), rgba(124,92,255,.22));
+    }
+
+    .genre h4{
+      font-size:1rem;
+      margin-bottom:2px;
+    }
+
+    .genre p{
+      color:var(--muted);
+      font-size:.9rem;
+    }
+
+    .cta-panel{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:20px;
+      align-items:center;
+      padding:30px;
+      margin-top:26px;
+      overflow:hidden;
+      position:relative;
+    }
+
+    .cta-panel::before{
+      content:"";
+      position:absolute;
+      inset:auto -10% -40% auto;
+      width:280px;
+      height:280px;
+      border-radius:50%;
+      background:radial-gradient(circle, rgba(255,94,168,.22), transparent 70%);
+      pointer-events:none;
+    }
+
+    .cta-panel h3{
+      font-size:1.6rem;
+      margin-bottom:8px;
+    }
+
+    .cta-panel p{
+      color:var(--muted);
+      max-width:700px;
+    }
+
+    footer{
+      padding:28px 0 40px;
+      border-top:1px solid rgba(255,255,255,.06);
+      background:rgba(255,255,255,.02);
+    }
+
+    .footer-grid{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:24px;
+      align-items:center;
+    }
+
+    .footer-brand p{
+      color:var(--muted);
+      max-width:620px;
+      margin-top:12px;
+    }
+
+    .footer-links{
+      display:flex;
+      justify-content:flex-end;
+      flex-wrap:wrap;
+      gap:12px;
+    }
+
+    .footer-links a{
+      padding:.8rem 1rem;
+      border-radius:12px;
+      color:#dce3ff;
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.08);
+      transition:.25s ease;
+    }
+
+    .footer-links a:hover{
+      background:rgba(255,255,255,.08);
+    }
+
+    .reveal{
+      opacity:0;
+      transform:translateY(28px);
+      transition:opacity .8s ease, transform .8s ease;
+    }
+
+    .reveal.visible{
+      opacity:1;
+      transform:translateY(0);
+    }
+
+    @keyframes floatY{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-12px)}
+    }
+
+    @media (max-width: 1080px){
+      .hero-grid,
+      .chart-wrap{
+        grid-template-columns:1fr;
+      }
+      .hero-copy h1{max-width:13ch}
+      .library-grid{
+        grid-template-columns:repeat(2, minmax(0,1fr));
+      }
+      .genre-grid{
+        grid-template-columns:repeat(2, minmax(0,1fr));
+      }
+    }
+
+    @media (max-width: 860px){
+      .menu-toggle{display:grid;place-items:center}
+      .nav-links{
+        position:absolute;
+        top:calc(100% + 10px);
+        left:1rem;
+        right:1rem;
+        flex-direction:column;
+        align-items:stretch;
+        padding:10px;
+        border-radius:22px;
+        border:1px solid var(--border);
+        background:rgba(11,16,32,.94);
+        backdrop-filter:blur(12px);
+        box-shadow:var(--shadow);
+        opacity:0;
+        visibility:hidden;
+        transform:translateY(-10px);
+        transition:.25s ease;
+      }
+      .nav-links.open{
+        opacity:1;
+        visibility:visible;
+        transform:translateY(0);
+      }
+      .nav-actions .btn-secondary{
+        display:none;
+      }
+      .hero{
+        padding-top:38px;
+      }
+      .visual-card img{
+        height:500px;
+      }
+      .panel-a{
+        left:10px;
+        top:10px;
+      }
+      .panel-b{
+        right:10px;
+        bottom:10px;
+      }
+      .cta-panel,
+      .footer-grid{
+        grid-template-columns:1fr;
+      }
+      .footer-links{
+        justify-content:flex-start;
+      }
+    }
+
+    @media (max-width: 640px){
+      .section{padding:76px 0}
+      .hero-stats{
+        grid-template-columns:1fr;
+      }
+      .library-grid{
+        grid-template-columns:1fr;
+      }
+      .rank-item{
+        grid-template-columns:auto 60px 1fr;
+      }
+      .rank-score{
+        grid-column:2 / -1;
+        text-align:left;
+        padding-left:56px;
+      }
+      .rank-item img{
+        width:60px;
+        height:74px;
+      }
+      .genre-grid{
+        grid-template-columns:1fr;
+      }
+      .section-title{
+        flex-direction:column;
+        align-items:flex-start;
+      }
+      .hero-actions{
+        flex-direction:column;
+        align-items:stretch;
+      }
+      .btn{
+        width:100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container navbar">
+      <a href="#home" class="brand">
+        <span class="brand-mark"><i class="fa-solid fa-book-open-reader"></i></span>
+        <span>NovaRead</span>
+      </a>
+
+      <nav class="nav-links" id="navMenu">
+        <a class="nav-link active" href="#home">Home</a>
+        <a class="nav-link" href="#library">Library</a>
+        <a class="nav-link" href="#ranking">Top Reads</a>
+        <a class="nav-link" href="#genres">Genres</a>
+        <a class="nav-link" href="#footer">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="#library" class="btn btn-secondary">Browse Books</a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <span class="badge"><i class="fa-solid fa-bolt"></i> Read smarter, faster, anywhere</span>
+          <h1><span class="gradient-text">Stories, ideas, and knowledge in one luminous library.</span></h1>
+          <p>
+            Discover bestselling fiction, deep research, and daily reading charts on a digital platform crafted for immersive reading. Build your personal shelf, track progress, and explore what readers love most right now.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#library" class="btn btn-primary"><i class="fa-solid fa-book"></i> Explore Library</a>
+            <a href="#ranking" class="btn btn-secondary"><i class="fa-solid fa-chart-line"></i> See Rankings</a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat">
+              <h3>120K+</h3>
+              <p>Curated eBooks across fiction, business, science, and more.</p>
+            </div>
+            <div class="stat">
+              <h3>4.9/5</h3>
+              <p>Reader satisfaction powered by elegant design and fast sync.</p>
+            </div>
+            <div class="stat">
+              <h3>24/7</h3>
+              <p>Seamless reading on desktop, tablet, and mobile devices.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal">
+          <div class="visual-card">
+            <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1200&q=80" alt="Open book and reading environment" />
+          </div>
+
+          <div class="floating-panel panel-a">
+            <div class="mini-row">
+              <div class="mini-icon"><i class="fa-solid fa-fire"></i></div>
+              <div>
+                <h4>Trending This Week</h4>
+                <p>32 titles climbed the chart</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="floating-panel panel-b">
+            <div class="mini-row">
+              <div class="mini-icon"><i class="fa-solid fa-bookmark"></i></div>
+              <div>
+                <h4>Reading Progress</h4>
+                <p>Your current title is almost complete</p>
+              </div>
+            </div>
+            <div class="progress"><span></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="library">
+      <div class="container">
+        <div class="section-title reveal">
+          <div>
+            <span class="badge"><i class="fa-solid fa-layer-group"></i> Featured Collection</span>
+            <h2>Explore the digital library</h2>
+          </div>
+          <p>
+            Handpicked titles for curious minds, ambitious readers, and story lovers. From cyber thrillers to practical psychology, every book is ready to read instantly.
+          </p>
+        </div>
+
+        <div class="library-grid">
+          <article class="book-card reveal">
+            <div class="book-cover">
+              <img src="https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=900&q=80" alt="Book collection" />
+              <span class="book-tag">Sci‑Fi</span>
+            </div>
+            <div class="book-body">
+              <div class="book-meta">
+                <span><i class="fa-regular fa-clock"></i> 8h read</span>
+                <span><i class="fa-solid fa-eye"></i> 18.2K</span>
+              </div>
+              <h3>Neon Orbit</h3>
+              <p>A futuristic odyssey through memory, identity, and orbital cities shimmering beyond Earth.</p>
+              <div class="book-footer">
+                <span class="stars"><i class="fa-solid fa-star"></i> 4.8</span>
+                <a href="#" class="btn btn-secondary" style="padding:10px 16px;">Read Now</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="book-card reveal">
+            <div class="book-cover">
+              <img src="https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=900&q=80" alt="Books on shelf" />
+              <span class="book-tag">Business</span>
+            </div>
+            <div class="book-body">
+              <div class="book-meta">
+                <span><i class="fa-regular fa-clock"></i> 6h read</span>
+                <span><i class="fa-solid fa-eye"></i> 12.7K</span>
+              </div>
+              <h3>The Quiet Advantage</h3>
+              <p>A sharp guide to strategic thinking, creative leadership, and building resilient teams.</p>
+              <div class="book-footer">
+                <span class="stars"><i class="fa-solid fa-star"></i> 4.7</span>
+                <a href="#" class="btn btn-secondary" style="padding:10px 16px;">Read Now</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="book-card reveal">
+            <div class="book-cover">
+              <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=900&q=80" alt="Library books" />
+              <span class="book-tag">Psychology</span>
+            </div>
+            <div class="book-body">
+              <div class="book-meta">
+                <span><i class="fa-regular fa-clock"></i> 5h read</span>
+                <span><i class="fa-solid fa-eye"></i> 15.9K</span>
+              </div>
+              <h3>Mind in Motion</h3>
+              <p>Understand habits, emotion loops, and the subtle mechanics behind daily decision-making.</p>
+              <div class="book-footer">
+                <span class="stars"><i class="fa-solid fa-star"></i> 4.9</span>
+                <a href="#" class="btn btn-secondary" style="padding:10px 16px;">Read Now</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="book-card reveal">
+            <div class="book-cover">
+              <img src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=900&q=80" alt="Reading desk with books" />
+              <span class="book-tag">Mystery</span>
+            </div>
+            <div class="book-body">
+              <div class="book-meta">
+                <span><i class="fa-regular fa-clock"></i> 7h read</span>
+                <span><i class="fa-solid fa-eye"></i> 20.1K</span>
+              </div>
+              <h3>Velvet Code</h3>
+              <p>A cryptic manuscript, a vanished curator, and a puzzle buried beneath a midnight museum.</p>
+              <div class="book-footer">
+                <span class="stars"><i class="fa-solid fa-star"></i> 4.8</span>
+                <a href="#" class="btn btn-secondary" style="padding:10px 16px;">Read Now</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ranking">
+      <div class="container">
+        <div class="section-title reveal">
+          <div>
+            <span class="badge"><i class="fa-solid fa-trophy"></i> Reader Ranking</span>
+            <h2>Top reads this month</h2>
+          </div>
+          <p>
+            Live popularity charts based on completed reads, saves, ratings, and momentum across the NovaRead community.
+          </p>
+        </div>
+
+        <div class="chart-wrap">
+          <div class="ranking-list reveal">
+            <div class="rank-item">
+              <div class="rank-num">1</div>
+              <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=700&q=80" alt="Top ranked book cover" />
+              <div class="rank-info">
+                <h4>The Glass Frequency</h4>
+                <p>By Elian Brooks • Speculative Fiction</p>
+              </div>
+              <div class="rank-score">
+                <strong>98.6</strong>
+                <span class="stars"><i class="fa-solid fa-star"></i> 4.9</span>
+              </div>
+            </div>
+
+            <div class="rank-item">
+              <div class="rank-num">2</div>
+              <img src="https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=700&q=80" alt="Second ranked book cover" />
+              <div class="rank-info">
+                <h4>Atomic Focus</h4>
+                <p>By Nina Hart • Productivity</p>
+              </div>
+              <div class="rank-score">
+                <strong>95.4</strong>
+                <span class="stars"><i class="fa-solid fa-star"></i> 4.8</span>
+              </div>
+            </div>
+
+            <div class="rank-item">
+              <div class="rank-num">3</div>
+              <img src="https://images.unsplash.com/photo-1511108690759-009324a90311?auto=format&fit=crop&w=700&q=80" alt="Third ranked book cover" />
+              <div class="rank-info">
+                <h4>Afterlight City</h4>
+                <p>By Mira Voss • Urban Fantasy</p>
+              </div>
+              <div class="rank-score">
+                <strong>93.1</strong>
+                <span class="stars"><i class="fa-solid fa-star"></i> 4.7</span>
+              </div>
+            </div>
+
+            <div class="rank-item">
+              <div class="rank-num">4</div>
+              <img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=700&q=80" alt="Fourth ranked book cover" />
+              <div class="rank-info">
+                <h4>The Decision Atlas</h4>
+                <p>By Rowan Hale • Psychology</p>
+              </div>
+              <div class="rank-score">
+                <strong>91.8</strong>
+                <span class="stars"><i class="fa-solid fa-star"></i> 4.7</span>
+              </div>
+            </div>
+
+            <div class="rank-item">
+              <div class="rank-num">5</div>
+              <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=700&q=80" alt="Fifth ranked book cover" />
+              <div class="rank-info">
+                <h4>Under the Violet Sky</h4>
+                <p>By Clara Moon • Romance</p>
+              </div>
+              <div class="rank-score">
+                <strong>90.5</strong>
+                <span class="stars"><i class="fa-solid fa-star"></i> 4.6</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="feature-panel reveal">
+            <div class="feature-top">
+              <img src="https://images.unsplash.com/photo-1526243741027-444d633d7365?auto=format&fit=crop&w=1200&q=80" alt="Person reading on tablet" />
+            </div>
+            <div class="feature-body">
+              <h3>Built for immersive digital reading</h3>
+              <p>
+                Night mode, progress memory, adaptive typography, and personalized recommendations make each reading session feel smooth and focused.
+              </p>
+
+              <div class="feature-list">
+                <div class="feature-item">
+                  <div class="feature-icon"><i class="fa-solid fa-moon"></i></div>
+                  <div>
+                    <h4>Comfort-first interface</h4>
+                    <p>Adaptive themes and elegant spacing reduce eye strain for long reading sessions.</p>
+                  </div>
+                </div>
+
+                <div class="feature-item">
+                  <div class="feature-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                  <div>
+                    <h4>Smart discovery</h4>
+                    <p>Get recommendations based on your reading habits, favorite genres, and saved titles.</p>
+                  </div>
+                </div>
+
+                <div class="feature-item">
+                  <div class="feature-icon"><i class="fa-solid fa-cloud-arrow-down"></i></div>
+                  <div>
+                    <h4>Read anywhere</h4>
+                    <p>Sync your library and continue from the exact page across all your devices.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="genres">
+      <div class="container">
+        <div class="section-title reveal">
+          <div>
+            <span class="badge"><i class="fa-solid fa-compass"></i> Browse by Category</span>
+            <h2>Find your next favorite genre</h2>
+          </div>
+          <p>
+            Jump into worlds of imagination, strategy, romance, history, and insight with neatly organized shelves designed for quick discovery.
+          </p>
+        </div>
+
+        <div class="genres-panel reveal">
+          <div class="genre-grid">
+            <div class="genre">
+              <div>
+                <i class="fa-solid fa-rocket"></i>
+                <h4>Science Fiction</h4>
+              </div>
+              <p>8,400 titles</p>
+            </div>
+
+            <div class="genre">
+              <div>
+                <i class="fa-solid fa-brain"></i>
+                <h4>Psychology</h4>
+              </div>
+              <p>3,250 titles</p>
+            </div>
+
+            <div class="genre">
+              <div>
+                <i class="fa-solid fa-user-tie"></i>
+                <h4>Business</h4>
+              </div>
+              <p>5,120 titles</p>
+            </div>
+
+            <div class="genre">
+              <div>
+                <i class="fa-solid fa-heart"></i>
+                <h4>Romance</h4>
+              </div>
+              <p>9,700 titles</p>
+            </div>
+
+            <div class="genre">
+              <div>
+                <i class="fa-solid fa-user-secret"></i>
+                <h4>Mystery</h4>
+              </div>
+              <p>4,980 titles</p>
+            </div>
+
+            <div class="genre">
+              <div>
+                <i class="fa-solid fa-landmark"></i>
+                <h4>History</h4>
+              </div>
+              <p>2,860 titles</p>
+            </div>
+
+            <div class="genre">
+              <div>
+                <i class="fa-solid fa-dragon"></i>
+                <h4>Fantasy</h4>
+              </div>
+              <p>7,040 titles</p>
+            </div>
+
+            <div class="genre">
+              <div>
+                <i class="fa-solid fa-lightbulb"></i>
+                <h4>Self Growth</h4>
+              </div>
+              <p>3,600 titles</p>
+            </div>
+          </div>
+
+          <div class="cta-panel">
+            <div>
+              <h3>Start your reading streak today</h3>
+              <p>
+                Build a personal shelf, track what you finish, and discover fresh rankings updated by real reader activity every day.
+              </p>
+            </div>
+            <a href="#home" class="btn btn-primary"><i class="fa-solid fa-arrow-up-right-from-square"></i> Join NovaRead</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="#home" class="brand">
+          <span class="brand-mark"><i class="fa-solid fa-book-open-reader"></i></span>
+          <span>NovaRead</span>
+        </a>
+        <p>
+          A modern eBook reading platform for discovering standout titles, following reading charts, and enjoying a beautiful, distraction-light digital reading experience.
+        </p>
+      </div>
+
+      <div class="footer-links">
+        <a href="#home">Home</a>
+        <a href="#library">Library</a>
+        <a href="#ranking">Rankings</a>
+        <a href="#genres">Genres</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const menuToggle = document.getElementById('menuToggle');
+    const navMenu = document.getElementById('navMenu');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('section[id], footer[id]');
+
+    menuToggle.addEventListener('click', () => {
+      navMenu.classList.toggle('open');
+      const icon = menuToggle.querySelector('i');
+      icon.className = navMenu.classList.contains('open') ? 'fa-solid fa-xmark' : 'fa-solid fa-bars';
+    });
+
+    navLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        navMenu.classList.remove('open');
+        const icon = menuToggle.querySelector('i');
+        icon.className = 'fa-solid fa-bars';
+      });
+    });
+
+    const setActiveLink = () => {
+      let current = 'home';
+      sections.forEach(section => {
+        const top = window.scrollY;
+        const offset = section.offsetTop - 120;
+        const height = section.offsetHeight;
+        if (top >= offset && top < offset + height) {
+          current = section.getAttribute('id');
+        }
+      });
+
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+      });
+    };
+
+    window.addEventListener('scroll', setActiveLink);
+    window.addEventListener('load', setActiveLink);
+
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14 });
+
+    reveals.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
